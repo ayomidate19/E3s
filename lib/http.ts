@@ -1,9 +1,10 @@
 import "server-only";
 import type { z } from "zod";
 import { PublicError } from "./claude";
+import { hasSession } from "./session";
 
 const WINDOW_MS = 10 * 60_000;
-const LIMIT = 20;
+const LIMIT = 60; // A whole school may share one address.
 const hits = new Map<string, number[]>();
 
 /** Best effort: each server instance counts separately, so also set a spend limit in the Claude Console. */
@@ -21,8 +22,9 @@ export async function handle<S extends z.ZodType>(request: Request, schema: S, r
     // Block other sites from spending this deployment's credits from a visitor's browser.
     const origin = request.headers.get("origin");
     if (origin && new URL(origin).host !== request.headers.get("host")) throw new PublicError("Cross-site requests aren’t allowed.", 403);
+    if (!(await hasSession())) throw new PublicError("Your session has ended. Sign in again to continue.", 401);
     const raw = await request.text();
-    if (raw.length > 400_000) throw new PublicError("That request is too large.", 413);
+    if (raw.length > 4_300_000) throw new PublicError("That upload is too large. Try a smaller photo.", 413);
     let json: unknown;
     try { json = JSON.parse(raw); } catch { throw new PublicError("The request wasn’t valid JSON.", 400); }
     const body = schema.safeParse(json);
@@ -31,7 +33,7 @@ export async function handle<S extends z.ZodType>(request: Request, schema: S, r
     return Response.json(await run(body.data));
   } catch (error) {
     if (error instanceof PublicError) return Response.json({ error: error.message }, { status: error.status });
-    console.error(error);
+    console.error("Unhandled error", error instanceof Error ? error.name : "");
     return Response.json({ error: "Something went wrong on the server. Try again." }, { status: 500 });
   }
 }

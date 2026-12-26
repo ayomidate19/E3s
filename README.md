@@ -1,91 +1,71 @@
-# Voice-Driven UI Prototyper
+# E3S Teacher Studio
 
-Describe an app screen out loud or in text and get a live, editable prototype. Click any element to change just that part.
+A toolkit for Nigerian secondary-school teachers:
 
-Each screen is a validated JSON schema. The preview, product spec and React export all come from that schema, so they stay in step.
+- **Lesson Planner** drafts editable lesson notes and a week-by-week scheme of work.
+- **Script Review** reads a photo of a handwritten answer and suggests marks against your rubric. The teacher corrects the text, edits the marks and approves the score.
+- **Virtual Lab** has an interactive Ohm's law circuit with readings, a graph and guided questions.
 
-## Setup
+Built with Next.js, TypeScript, Tailwind CSS, Zod and the Anthropic SDK.
 
-Needs Node.js 22 or later.
+## Set up
+
+Needs Node.js 20.9 or later.
 
 ```bash
 npm install
-cp .env.example .env.local
+cp .env.example .env.local   # then fill in the values
 npm run dev
 ```
 
-Open <http://localhost:3000>. Without credentials the app runs in sample mode.
+Open http://localhost:3000. Other commands: `npm test`, `npm run typecheck`, `npm run build`.
 
-| Command | What it does |
-| --- | --- |
-| `npm run dev` | Development server |
-| `npm run build` then `npm start` | Production build and server |
-| `npm test` | Unit tests |
-| `npm run typecheck` | Type check |
+### Environment variables
 
-## Live generation
+| Name | Needed for | Notes |
+|---|---|---|
+| `TEACHER_ACCESS_CODE` | Signing in (required) | A private code of at least 12 characters. Until it is set, nobody can sign in. Changing it signs everyone out. |
+| `ANTHROPIC_API_KEY` | Live AI on a hosted site | Create one in the [Claude Console](https://platform.claude.com/keys/api-keys). Usage is billed to that Console organization. Set a spend limit. |
+| `CLAUDE_USE_LOCAL_PROFILE` | Live AI on your own computer (optional) | Set to `1` to use `ant auth login` instead of a key ([ant CLI](https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart)). Ignored on Vercel. |
+| `CLAUDE_MODEL` | Optional | Defaults to `claude-opus-5-6`. |
 
-Live generation calls Claude from the server. Choose one way to authenticate:
+On Vercel, add them under **Settings → Environment Variables**, then redeploy. All of them are read on the server only. Never commit real values.
 
-- **On your own machine:** run `ant auth login`, then set `CLAUDE_USE_LOCAL_PROFILE=1` in `.env.local`. Get the CLI from the [quickstart](https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart). You can use an API key instead.
-- **On Vercel:** add `ANTHROPIC_API_KEY` under Project Settings → Environment Variables, then redeploy. Create the key in the [Claude Console](https://platform.claude.com/keys/api-keys).
+### What works without an API key
 
-| Variable | Purpose |
-| --- | --- |
-| `ANTHROPIC_API_KEY` | Turns on live generation. Server only. |
-| `CLAUDE_USE_LOCAL_PROFILE` | `1` uses your `ant auth login` sign-in. Local only; ignored on Vercel. |
-| `CLAUDE_MODEL` | Optional. Defaults to `claude-opus-5-6`. |
+Signing in, the virtual lab, writing and editing lesson notes by hand, typing and marking an answer by hand, and the labelled samples. AI buttons are disabled and the app says why. It never presents a sample as live AI.
 
-A Claude.ai subscription is not an API key, and its login can't be used to serve this app. Max, Ultra and Team plans do include [monthly API credits](https://platform.claude.com/docs/en/about-claude/api-credits-for-subscribers) that can be claimed for a Console organization, whose keys then draw on them.
+## Demo path (about 4 minutes)
 
-**Anyone who can open a live deployment can spend its credits.** The API routes reject cross-site browser requests and allow 20 requests per 10 minutes per IP address, but each server instance counts separately. Set a workspace spend limit in the Console, or turn on Vercel Deployment Protection.
+1. Sign in with the access code.
+2. **Lessons:** choose JSS 2, enter Basic Science and "Forms of energy", and generate a note. Point out the draft label, the curriculum source line and "Check before you teach". Edit a step, then mark the note as checked.
+3. **Scheme of work:** open the sample scheme and choose **Plan lesson** on any week.
+4. **Review:** choose **Try a sample answer**, read the handwriting, then suggest marks. The answer leaves out oxygen, so look at how that part is marked. Change a mark and approve the score.
+5. **Lab:** record readings at two voltages to get the slope, switch to Parallel, and answer a guided question.
 
-## Sample mode
+Without an API key, open the sample note in step 2 and the finished sample review in step 4.
 
-With no credentials, the header says **Sample mode** and no AI is used:
+## Curriculum content
 
-- Descriptions are matched by keyword to one of five built-in templates.
-- Edits follow fixed rules: colours, corners, size, bold, alignment, full width, button style, text changes and removal.
-
-If a live request fails, the app shows the error and offers a sample. It never swaps one in silently.
-
-## Voice support
-
-Voice input uses the browser's Web Speech API, which is available in Chrome, Edge and Safari. Elsewhere the app says so and typing still works. Hold the button to talk, or tap once to start and again to stop. You can edit the transcript before using it.
-
-Audio upload isn't included, because it would need a separate transcription service.
+E3S does not include the NERDC curriculum, and the AI model is not presented as trained on it. Teachers can paste text from their own curriculum or scheme, and drafts are told to follow it. Every note shows the source used, or says that none was supplied. Compare drafts with your official documents.
 
 ## Privacy
 
-- **Audio:** the app never receives, stores or uploads it. The browser does the recognition, and some browsers, including Chrome, may send audio to their own speech service.
-- **Text:** in live mode, your description, or your edit and the current page schema, go to this app's server and on to the Claude API. In sample mode they go no further than this app's server. The app doesn't store or log them.
-- **Saved work:** the schema, edit history (last 50 versions) and description stay in this browser's `localStorage`. **Clear all** removes them.
-- **Generated content:** only allowlisted components and properties are rendered. Model output is never run as code, and the React export is only copied as text.
+- **Student work isn't stored by E3S.** Photos, transcripts and marks stay in the open page's memory and are gone when it closes. The server passes them on without writing them to disk or logs.
+- **AI requests go to Anthropic.** When a teacher asks for a draft, transcript or suggested marks, the text or photo is sent to the Claude API. Anthropic may retain it for a limited time (30 days for the default model) under its API terms. Check that this fits your school's data-protection duties.
+- **Names:** teachers are asked to cover names before sending a photo. Photos are redrawn in the browser, which removes location and camera details.
+- **Lesson notes and schemes** are saved in that browser's local storage. Delete them on shared computers.
+- **Samples** are invented. The sample handwriting was drawn by computer.
 
-## Two-minute demo
+## Limitations
 
-1. Choose the bakery example and generate it.
-2. Under **Design checks**, apply the suggested label for the search field.
-3. Click an **Add to basket** button. Its ID and type appear on the left.
-4. Say or type "make this button rounded and blue" and apply it. Then undo and redo.
-5. Switch the preset to **Warm Editorial** and the preview to **Mobile**.
-6. Choose **Try it** and press a button in the page.
-7. Open **UI JSON** and **Product Spec**, then use **Copy React + Tailwind**.
+- Lesson drafts, transcripts and suggested marks can be wrong. The teacher is responsible for checking them.
+- Sign-in is one shared school code, not individual accounts, so there is no record of who did what. Everyone with the code can use the AI credits.
+- Sign-in and request limits are counted per server instance, so they slow down abuse but don't cap spending. Use a Console spend limit.
+- Script Review handles one photo of one answer at a time.
+- Notes don't sync between devices.
+- The lab models an ideal circuit: no internal resistance, heating or meter error. It also needs sign-in, so students use it on a teacher's device or with the code.
 
-## How it fits together
+## Adding a simulation
 
-| File | Role |
-| --- | --- |
-| `lib/schema.ts` | Allowlist of components, properties and styles, with limits |
-| `lib/wire.ts` | Flat format the model returns, and the tree rebuild |
-| `lib/tree.ts` | Patches one element and re-validates the page |
-| `lib/tokens.ts` | Presets, and colour resolution shared by preview, linter and export |
-| `lib/lint.ts`, `lib/spec.ts`, `lib/jsx.ts` | Design checks, product spec, React export |
-| `lib/claude.ts`, `app/api/*` | Server-side model calls |
-| `components/*` | Workspace, preview and microphone |
-
-The React export expects Tailwind CSS 3.4 or later.
-
-## Deploying
-
-Pushing to `main` updates production through the connected Vercel project. Pushing any other branch creates a preview.
+Put the model in `lib/labs/`, its component in `components/labs/`, and add one entry to `lib/labs/registry.ts`. The lab list and page pick it up.
