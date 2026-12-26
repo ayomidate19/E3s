@@ -16,7 +16,7 @@ export const AiNotice = ({ ai, children }: { ai: Ai; children: ReactNode }) =>
   ai.live ? null : (
     <div className="note no-print">
       <p className="font-medium">Live AI isn’t set up on this site</p>
-      <p className="mt-0.5">{children} To turn it on, the site manager adds <code>ANTHROPIC_API_KEY</code> to the server’s environment and redeploys.</p>
+      <p className="mt-0.5">{children} To turn it on, the site manager adds <code>GEMINI_API_KEY</code> to the server’s environment and redeploys.</p>
     </div>
   );
 

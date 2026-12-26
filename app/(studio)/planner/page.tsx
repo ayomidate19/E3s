@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Planner } from "@/components/client-only";
-import { aiStatus } from "@/lib/claude";
+import { aiStatus } from "@/lib/ai";
 import { requireTeacher } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Lesson Planner" };

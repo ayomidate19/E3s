@@ -182,7 +182,8 @@ export function ScriptReview({ ai }: { ai: Ai }) {
 
       <section aria-labelledby="answer-title" className="panel no-print p-5 sm:p-6">
         <h2 id="answer-title" className="text-lg font-semibold">Student’s answer</h2>
-        <p className="mt-1 max-w-prose text-dim">E3S doesn’t save the photo, the text or the marks. They’re sent to Claude only when you ask for a transcript or suggested marks, and Anthropic may keep them for a limited time under its API terms.</p>
+        <p className="mt-1 max-w-prose text-dim">E3S doesn’t save the photo, the text or the marks. The photo and text go to Google Gemini only when you ask for a transcript or suggested marks.</p>
+        {ai.live && <p className="note mt-3 max-w-prose">On Gemini’s free plan, Google may use what you send to improve its products, and people may read it. Use made-up answers unless your school has a paid Gemini plan and allows this.</p>}
         <div className="mt-4 grid items-start gap-6 md:grid-cols-2">
           <div className="space-y-3">
             {photo && (

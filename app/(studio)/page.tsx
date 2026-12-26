@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { RecentLessons } from "@/components/client-only";
 import { AiNotice } from "@/components/ui";
-import { aiStatus } from "@/lib/claude";
+import { aiStatus } from "@/lib/ai";
 import { LABS } from "@/lib/labs/registry";
 import { requireTeacher } from "@/lib/session";
 

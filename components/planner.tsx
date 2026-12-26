@@ -267,7 +267,7 @@ function SourceFields({ value, onChange }: { value: SourceValue; onChange: (patc
   return (
     <details className="rounded-lg border border-line p-3" open={Boolean(value.sourceText) || undefined}>
       <summary className="min-h-7 font-medium">Curriculum text {value.sourceText ? "(added)" : "(optional)"}</summary>
-      <p className="hint mt-1 mb-3">E3S doesn’t include the NERDC curriculum. Paste the part you’re teaching and the draft will follow it. It’s sent to Claude with your request.</p>
+      <p className="hint mt-1 mb-3">E3S doesn’t include the NERDC curriculum. Paste the part you’re teaching and the draft will follow it. It’s sent to Google Gemini with your request, so leave out personal details.</p>
       <label className="label" htmlFor="source-text">Text from your curriculum or scheme</label>
       <textarea id="source-text" className="field max-h-60 overflow-auto" rows={4} maxLength={12000} value={value.sourceText} onChange={(event) => onChange({ sourceText: event.target.value })} />
       <label className="label mt-3" htmlFor="source-name">Where it’s from</label>

@@ -1,4 +1,4 @@
-import { structured } from "@/lib/claude";
+import { structured } from "@/lib/ai";
 import { handle } from "@/lib/http";
 import { SCORE_SYSTEM } from "@/lib/prompts";
 import { ScoreInput, ScoreWire, acceptScore } from "@/lib/review";

@@ -27,7 +27,7 @@ export default async function SignIn() {
               <ol className="mt-3 list-decimal space-y-2 pl-5">
                 <li>In the Vercel project, open Settings, then Environment Variables.</li>
                 <li>Add <code>TEACHER_ACCESS_CODE</code> with a private code of at least {MIN_CODE_LENGTH} characters.</li>
-                <li>Redeploy, then share the code with your teachers.</li>
+                <li>Redeploy, then share the code with your teachers only, not students.</li>
               </ol>
             </>
           )}

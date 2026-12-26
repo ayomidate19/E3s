@@ -1,13 +1,13 @@
 import "server-only";
 import type { z } from "zod";
-import { PublicError } from "./claude";
+import { PublicError } from "./ai";
 import { hasSession } from "./session";
 
 const WINDOW_MS = 10 * 60_000;
 const LIMIT = 60; // A whole school may share one address.
 const hits = new Map<string, number[]>();
 
-/** Best effort: each server instance counts separately, so also set a spend limit in the Claude Console. */
+/** Best effort: each server instance counts separately, so also rely on the quota or budget set in Google. */
 function rateLimit(request: Request) {
   const ip = request.headers.get("x-forwarded-for")?.split(",")[0].trim() || "local";
   const now = Date.now();

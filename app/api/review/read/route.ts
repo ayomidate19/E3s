@@ -1,4 +1,4 @@
-import { PublicError, structured } from "@/lib/claude";
+import { PublicError, structured } from "@/lib/ai";
 import { handle } from "@/lib/http";
 import { READ_SYSTEM } from "@/lib/prompts";
 import { MAX_IMAGE_BYTES, ReadInput, ReadWire, Transcript, isJpeg } from "@/lib/review";
@@ -14,7 +14,7 @@ export const POST = (request: Request) =>
       schema: ReadWire,
       system: READ_SYSTEM,
       content: [
-        { type: "image", source: { type: "base64", media_type: "image/jpeg", data: image } },
+        { type: "image", data: image, mime_type: "image/jpeg" },
         { type: "text", text: "Transcribe the handwritten answer in this photo." },
       ],
       effort: "low",

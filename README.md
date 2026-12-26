@@ -6,7 +6,7 @@ A toolkit for Nigerian secondary-school teachers:
 - **Script Review** reads a photo of a handwritten answer and suggests marks against your rubric. The teacher corrects the text, edits the marks and approves the score.
 - **Virtual Lab** has an interactive Ohm's law circuit with readings, a graph and guided questions.
 
-Built with Next.js, TypeScript, Tailwind CSS, Zod and the Anthropic SDK.
+Built with Next.js, TypeScript, Tailwind CSS, Zod and the Google Gemini API.
 
 ## Set up
 
@@ -25,9 +25,8 @@ Open http://localhost:3000. Other commands: `npm test`, `npm run typecheck`, `np
 | Name | Needed for | Notes |
 |---|---|---|
 | `TEACHER_ACCESS_CODE` | Signing in (required) | A private code of at least 12 characters. Until it is set, nobody can sign in. Changing it signs everyone out. |
-| `ANTHROPIC_API_KEY` | Live AI on a hosted site | Create one in the [Claude Console](https://platform.claude.com/keys/api-keys). Usage is billed to that Console organization. Set a spend limit. |
-| `CLAUDE_USE_LOCAL_PROFILE` | Live AI on your own computer (optional) | Set to `1` to use `ant auth login` instead of a key ([ant CLI](https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart)). Ignored on Vercel. |
-| `CLAUDE_MODEL` | Optional | Defaults to `claude-opus-5-6`. |
+| `GEMINI_API_KEY` | Live AI | Create one in [Google AI Studio](https://aistudio.google.com/api-keys). See Google's [pricing and free tier](https://ai.google.dev/gemini-api/docs/pricing). |
+| `GEMINI_MODEL` | Optional | Defaults to `gemini-helium`, which has a free tier. |
 
 On Vercel, add them under **Settings → Environment Variables**, then redeploy. All of them are read on the server only. Never commit real values.
 
@@ -52,7 +51,8 @@ E3S does not include the NERDC curriculum, and the AI model is not presented as 
 ## Privacy
 
 - **Student work isn't stored by E3S.** Photos, transcripts and marks stay in the open page's memory and are gone when it closes. The server passes them on without writing them to disk or logs.
-- **AI requests go to Anthropic.** When a teacher asks for a draft, transcript or suggested marks, the text or photo is sent to the Claude API. Anthropic may retain it for a limited time (30 days for the default model) under its API terms. Check that this fits your school's data-protection duties.
+- **AI requests go to Google.** When a teacher asks for a draft, transcript or suggested marks, the text or photo is sent to the Gemini API. E3S asks Google not to store requests in the project's history (`store: false`).
+- **Don't send real student work on Gemini's free tier.** Google may use free-tier content to improve its products, human reviewers may read it, and its [terms](https://ai.google.dev/gemini-api/terms) say not to submit personal or confidential information. Use made-up answers, or a paid plan your school has approved.
 - **Names:** teachers are asked to cover names before sending a photo. Photos are redrawn in the browser, which removes location and camera details.
 - **Lesson notes and schemes** are saved in that browser's local storage. Delete them on shared computers.
 - **Samples** are invented. The sample handwriting was drawn by computer.
@@ -60,11 +60,12 @@ E3S does not include the NERDC curriculum, and the AI model is not presented as 
 ## Limitations
 
 - Lesson drafts, transcripts and suggested marks can be wrong. The teacher is responsible for checking them.
-- Sign-in is one shared school code, not individual accounts, so there is no record of who did what. Everyone with the code can use the AI credits.
-- Sign-in and request limits are counted per server instance, so they slow down abuse but don't cap spending. Use a Console spend limit.
+- Sign-in is one shared code, not individual accounts, so there is no record of who did what. Everyone with the code can use the AI allowance.
+- Sign-in and request limits are counted per server instance, so they slow down abuse but don't cap use. On a paid Gemini plan, set a budget with Google.
 - Script Review handles one photo of one answer at a time.
 - Notes don't sync between devices.
-- The lab models an ideal circuit: no internal resistance, heating or meter error. It also needs sign-in, so students use it on a teacher's device or with the code.
+- **The access code is for adults only.** Google's terms don't allow the Gemini API in apps directed at, or likely to be used by, people under 18. Run the lab from a teacher's device and don't give students the code.
+- The lab models an ideal circuit: no internal resistance, heating or meter error.
 
 ## Adding a simulation
 
